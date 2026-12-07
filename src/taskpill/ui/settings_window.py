@@ -201,6 +201,10 @@ class SettingsWindow(QWidget):
         self.fullscreen_needs_you = self._toggle_row(
             box, "Still show sessions that need you", settings.needs_you_in_fullscreen,
             "needs_you_in_fullscreen")
+        # Manasvi, 2026-12-07: a finished task pops up (and chimes) over full screen too.
+        self.fullscreen_done = self._toggle_row(
+            box, "Still show finished sessions", settings.done_in_fullscreen,
+            "done_in_fullscreen")
 
         box = self._section(column, "Shortcuts")
         self.jump_hotkey = self._toggle_row(box, "Turn on the jump shortcut", settings.jump_hotkey,
@@ -345,7 +349,8 @@ class SettingsWindow(QWidget):
         self._pal = pal
         self.setStyleSheet(shell_stylesheet(pal))
         for w in (self.glow, self.expand, self.dot, self.reduced, self.fullscreen,
-                  self.fullscreen_needs_you, self.sound_needs_you, self.sound_done,
+                  self.fullscreen_needs_you, self.fullscreen_done,
+                  self.sound_needs_you, self.sound_done,
                   self.jump_hotkey, *self.key_caps, self.check_updates,
                   self.swatches, self.needs_you_swatches, self.done_swatches,
                   self.limited_swatches, self.auto_quit):

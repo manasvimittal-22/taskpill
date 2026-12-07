@@ -180,6 +180,27 @@ def test_needs_you_pills_can_stay_hidden_in_fullscreen_too(qtbot):
     assert [sid for sid, i in row._items.items() if not i.leaving] == ["b"]
 
 
+
+def test_done_pills_show_in_fullscreen_unless_turned_off(qtbot):
+    """Manasvi, 2026-12-07: a task that finishes during full screen pops up its Done
+    circle; "Still show finished sessions" (on by default) can turn that off."""
+    clock, platform, store, row, controller, driver = setup(qtbot)
+    store.apply(make_event("UserPromptSubmit", "a"))
+    store.apply(make_event("UserPromptSubmit", "b"))
+    platform.fullscreen.value = True
+    driver._check_fullscreen()
+    clock.t += 5
+    row._tick()
+    assert not [i for i in row._items.values() if not i.leaving]  # working: hidden
+    store.apply(make_event("Stop", "a"))
+    assert [sid for sid, i in row._items.items() if not i.leaving] == ["a"]
+    controller.set_done_in_fullscreen(False)
+    assert not [i for i in row._items.values() if not i.leaving]
+    platform.fullscreen.value = False  # out of full screen: everything is back
+    driver._check_fullscreen()
+    assert {sid for sid, i in row._items.items() if not i.leaving} == {"a", "b"}
+
+
 class FakeActive:
     def __init__(self):
         self.front = 1

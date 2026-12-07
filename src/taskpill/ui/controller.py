@@ -44,6 +44,7 @@ class PillController(QObject):
         self._kinds: dict[str, PillKind] = {}
         self._quiet = False
         self._needs_you_in_quiet = True  # a setting (Manasvi, 2026-11-17)
+        self._done_in_quiet = True  # a setting (Manasvi, 2026-12-07)
         self._timer = QTimer(self)
         self._timer.setInterval(REFRESH_MS)
         self._timer.timeout.connect(self.refresh)
@@ -53,7 +54,8 @@ class PillController(QObject):
         row.clicked.connect(self.click)
 
     def set_quiet(self, quiet: bool) -> None:
-        """Quiet = a full-screen app is in front: only sessions that need you show."""
+        """Quiet = a full-screen app is in front: only needs-you and done sessions show
+        (each one a setting)."""
         if quiet != self._quiet:
             self._quiet = quiet
             self.refresh()
@@ -63,6 +65,17 @@ class PillController(QObject):
         if show != self._needs_you_in_quiet:
             self._needs_you_in_quiet = show
             self.refresh()
+
+    def set_done_in_fullscreen(self, show: bool) -> None:
+        """Whether finished sessions still show (and chime) over a full-screen app."""
+        if show != self._done_in_quiet:
+            self._done_in_quiet = show
+            self.refresh()
+
+    def _shows_in_quiet(self, kind: PillKind) -> bool:
+        if kind is PillKind.NEEDS_YOU:
+            return self._needs_you_in_quiet
+        return kind is PillKind.DONE and self._done_in_quiet
 
     def window_came_forward(self, handle: int,
                             window_for: Callable[[Session], int | None]) -> None:
@@ -81,8 +94,7 @@ class PillController(QObject):
         sessions = len(models)
         everything = models
         if self._quiet:
-            models = [m for m in models
-                      if self._needs_you_in_quiet and m.kind is PillKind.NEEDS_YOU]
+            models = [m for m in models if self._shows_in_quiet(m.kind)]
         self._row.set_models(models, sessions)
         self._report_changes(everything, {m.session_id for m in models})
         if models:

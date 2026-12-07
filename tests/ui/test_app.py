@@ -477,6 +477,40 @@ def test_sounds_play_when_a_session_needs_you_or_finishes(qtbot, env):
     assert rec.played == ["needs_you", "done"]
 
 
+
+def test_done_chimes_over_full_screen_unless_turned_off(qtbot, env):
+    """Bug (Manasvi, 2026-12-07): a task done during full screen showed nothing and
+    made no sound. Now it pops up with its chime; the setting turns both off."""
+
+    class Recorder:
+        def __init__(self):
+            self.played = []
+
+        def play(self, name):
+            self.played.append(name)
+
+    clock = FakeClock()
+    rec = Recorder()
+    app = TaskPillApp(QApplication.instance(), fallback_platform(), SettingsStore(env["settings"]),
+                      HooksInstaller(env["claude"], HookCommand("h.exe", ())), clock,
+                      quit_app=lambda: None, show_tray=False, sound_player=rec)
+    qtbot.addWidget(app.row)
+    app.controller.set_quiet(True)  # a full-screen app is in front
+    app.handle_event(make_event("UserPromptSubmit", "a"))
+    clock.t += 5
+    app.handle_event(make_event("Stop", "a"))
+    assert rec.played == ["done"]
+    assert "a" in app.row._order
+    app._save(Settings(done_in_fullscreen=False))
+    app.controller.set_quiet(True)  # saving re-checks full screen; this fake has none
+    clock.t += 5
+    app.handle_event(make_event("UserPromptSubmit", "a"))
+    clock.t += 5
+    app.handle_event(make_event("Stop", "a"))
+    assert rec.played == ["done"]  # hidden, so quiet
+    app.shutdown()
+
+
 def test_update_available_shows_in_tray_and_settings(qtbot, env, monkeypatch):
     """Phase 10 (Manasvi, 2026-11-17): the installed app finds a newer release."""
     from pathlib import Path as P

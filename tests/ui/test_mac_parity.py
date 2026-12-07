@@ -283,6 +283,20 @@ def test_full_screen_hides_working_but_not_needs_you(app, mac):
     assert {s for s in app.row._order if not app.row._items[s].leaving} == {"a", "b"}
 
 
+
+def test_full_screen_still_shows_and_chimes_done(app, mac):
+    """Manasvi, 2026-12-07: same on a Mac as on Windows."""
+    start_session(app, mac)
+    mac.front = WindowInfo(41, SAFARI, "", rect=SCREEN)  # Safari in full screen
+    app.driver._check_fullscreen()
+    settle(app)
+    app.test_clock.t += 5
+    app.handle_event(make_event("Stop", "a", pid_chain=CHAIN))
+    settle(app)
+    assert [s for s in app.row._order if not app.row._items[s].leaving] == ["a"]
+    assert app.sounds_played[-1] == "done"
+
+
 # ---- the jump shortcut (Windows: Ctrl+Alt+Space; Mac: Control+Option+Space) -------------------
 def test_the_shortcut_jumps_to_the_waiting_session(app, mac):
     assert app.hotkey_active

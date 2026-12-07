@@ -44,7 +44,7 @@ A Mac starts with the compact circle, so it takes little room next to the notch.
 
 ## One click to the right window
 
-Click a pill and that session's VS Code window or terminal comes to the front, even from a full-screen video or game. Over full-screen apps TaskPill stays out of the way; only a session that needs you pops up (you can turn that off too).
+Click a pill and that session's VS Code window or terminal comes to the front, even from a full-screen video or game. Over full-screen apps TaskPill stays out of the way; only a session that needs you or one that just finished pops up (you can turn each off).
 
 ## Make it yours
 

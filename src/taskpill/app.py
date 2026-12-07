@@ -110,6 +110,7 @@ class TaskPillApp(QObject):
         self.driver = PlatformDriver(platform, self.row, self.controller)
         self.driver.set_hide_in_fullscreen(self.settings.hide_in_fullscreen)
         self.controller.set_needs_you_in_fullscreen(self.settings.needs_you_in_fullscreen)
+        self.controller.set_done_in_fullscreen(self.settings.done_in_fullscreen)
         self._restore_position()
         self.row.moved.connect(self._remember_position)
 
@@ -349,6 +350,7 @@ class TaskPillApp(QObject):
         self.row.set_options(self._row_options())
         self.driver.set_hide_in_fullscreen(settings.hide_in_fullscreen)
         self.controller.set_needs_you_in_fullscreen(settings.needs_you_in_fullscreen)
+        self.controller.set_done_in_fullscreen(settings.done_in_fullscreen)
         self.sounds.set_enabled(settings.sound_needs_you, settings.sound_done)
         self._apply_hotkey()
         if not self._demo:
@@ -357,7 +359,7 @@ class TaskPillApp(QObject):
 
     def _on_cue(self, kind: PillKind, shown: bool) -> None:
         """A session just needs you, or just finished. Over a full-screen app only a
-        needs-you pill that pops up chimes; a finished one stays quiet."""
+        pill that pops up chimes (both kinds do by default; each is a setting)."""
         if self._demo or not shown:
             return
         self.sounds.cue(Cue.NEEDS_YOU if kind is PillKind.NEEDS_YOU else Cue.DONE)

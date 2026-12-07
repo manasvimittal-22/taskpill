@@ -58,9 +58,11 @@ def test_settings_window_emits_every_change(qtbot):
     w.settings_changed.connect(seen.append)
     w.dot.click()
     w.fullscreen.click()
+    w.fullscreen_done.click()
     w.auto_quit._select(4)  # Never
     assert seen[-1].dot is False
     assert seen[-1].hide_in_fullscreen is False
+    assert seen[-1].done_in_fullscreen is False
     assert seen[-1].auto_quit_minutes == 0
 
 

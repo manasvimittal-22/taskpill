@@ -47,6 +47,8 @@ class Settings:
     # behavior
     hide_in_fullscreen: bool = True
     needs_you_in_fullscreen: bool = True  # ...but still show sessions that need you
+    # ...and finished ones, with their chime (Manasvi, 2026-12-07: "keep this in the settings")
+    done_in_fullscreen: bool = True
     # sounds (Manasvi, 2026-11-17): a subtle chime for each, each can be turned off
     sound_needs_you: bool = True
     sound_done: bool = True
